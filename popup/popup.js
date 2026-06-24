@@ -18,6 +18,7 @@ const txtHostname = document.getElementById('txt-hostname');
 const txtScore = document.getElementById('txt-score');
 const txtThreatBadge = document.getElementById('txt-threat-badge');
 const meterFill = document.getElementById('meter-fill');
+const fileWarningNotice = document.getElementById('file-warning-notice');
 
 // Checklist Item nodes
 const chkHeuristics = document.getElementById('chk-heuristics');
@@ -237,6 +238,13 @@ function init() {
     ext.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         if (tabs && tabs[0]) {
             const activeTab = tabs[0];
+            
+            // Show caution details if viewing raw filesystem documents
+            if (activeTab.url && activeTab.url.startsWith("file://")) {
+                fileWarningNotice.classList.remove('hidden');
+            } else {
+                fileWarningNotice.classList.add('hidden');
+            }
             
             // Ask background thread for cached results for this tabId
             ext.runtime.sendMessage({

@@ -8,7 +8,10 @@
     "webNavigation",
     "activeTab",
     "http://*/*",
-    "https://*/*"
+    "https://*/*",
+    "file:///*",
+    "file://*/*",
+    "<all_urls>"
   ],
   "background": {
     "scripts": ["config.js", "background.js"],
@@ -16,7 +19,13 @@
   },
   "content_scripts": [
     {
-      "matches": ["http://*/*", "https://*/*"],
+      "matches": [
+        "http://*/*",
+        "https://*/*",
+        "file:///*",
+        "file://*/*",
+        "<all_urls>"
+      ],
       "js": ["content.js"],
       "css": ["content.css"],
       "run_at": "document_end"

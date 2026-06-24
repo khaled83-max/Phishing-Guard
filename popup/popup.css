@@ -439,3 +439,15 @@ body {
   font-size: 9px;
   font-weight: 500;
 }
+
+.file-warning {
+  background-color: rgba(255, 214, 10, 0.15);
+  border: 1px solid rgba(255, 214, 10, 0.3);
+  color: var(--color-medium);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 11px;
+  line-height: 1.4;
+  margin-bottom: 16px;
+  text-align: center;
+}

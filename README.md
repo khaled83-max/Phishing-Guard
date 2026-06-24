@@ -41,6 +41,7 @@ phishing-detection-extension/
 ├── background.js            # Background service worker (Chrome) & script (Firefox)
 ├── content.js               # Content script injected in webpages for DOM analysis
 ├── content.css              # Warning banner stylesheet (injected into Shadow DOM)
+├── serve.py                 # Simple HTTP server for local testing sandbox
 ├── popup/
 │   ├── popup.html           # Dark-mode extension dashboard
 │   ├── popup.css            # Premium glassmorphic styling
@@ -105,16 +106,21 @@ Firefox enforces Manifest V2 configurations for persistent background scripts.
 
 ## 🧪 Testing and Verification
 
-Phishing Guard includes 3 offline test files in the `/tests/` directory to demonstrate the detection flow without visiting real malicious pages:
+To verify the extension, we run a local HTTP server to host the test suite and ensure content script injection works seamlessly:
 
-1. **`test_clean.html`**: A standard blog article layout. Load the page, click the extension icon, and observe a **0% LOW RISK** green meter with a clean checklist.
-2. **`test_medium.html`**: A credentials login page containing urgency warning banners. Open the page and click the extension icon to view a **40% MEDIUM RISK** yellow warning.
-3. **`test_high.html`**: A spoofed login form mimicking PayPal. Loading the file triggers the following:
-   * **Domain Impersonation** (brand name on unofficial domain).
-   * **Insecure Form Transmission** (inputs sending data to external action endpoints).
-   * **Urgency text filters**.
-   * An **isolated warning banner** immediately slides down from the top of the viewport.
-   * Clicking the extension popup reveals a **95% HIGH RISK** red meter with a detailed threat checklist.
+1. **Start the local server**:
+   ```bash
+   python serve.py
+   ```
+   This spins up the testing server at `http://localhost:8080`.
+
+2. **Access the test endpoints in your browser**:
+   * **Clean Case**: [http://localhost:8080/tests/test_clean.html](http://localhost:8080/tests/test_clean.html) - A standard blog article layout. Click the extension icon to observe a **0% LOW RISK** rating with all green checks.
+   * **Medium Case**: [http://localhost:8080/tests/test_medium.html](http://localhost:8080/tests/test_medium.html) - A credentials portal containing urgency warnings. Click the extension icon to view a **40% MEDIUM RISK** caution rating.
+   * **High Case**: [http://localhost:8080/tests/test_high.html](http://localhost:8080/tests/test_high.html) - A spoofed login form mimicking PayPal. Loading this page will automatically inject the Isolated warning banner, and clicking the extension icon displays a **95% HIGH RISK** threat assessment.
+
+> [!NOTE]
+> If you load the test pages via direct file paths (`file://` protocol), the extension will display a warning banner in the popup dashboard prompting you to enable "Allow access to file URLs" in `chrome://extensions` for the extension. Using the local HTTP server (`serve.py`) is the recommended way to test.
 
 ---
 
