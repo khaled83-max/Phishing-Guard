@@ -1,12 +1,12 @@
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 
 def run():
-    server_address = ('localhost', 8080)
-    print("Starting Phishing Guard test sandbox server at http://localhost:8080...")
+    server_address = ('localhost', 3000)
+    print("Starting The Phishing Guard test sandbox server at http://localhost:3000...")
     print("Access the test cases via:")
-    print("  - Clean Case:  http://localhost:8080/tests/test_clean.html")
-    print("  - Medium Case: http://localhost:8080/tests/test_medium.html")
-    print("  - High Case:   http://localhost:8080/tests/test_high.html")
+    print("  - Clean Case:  http://localhost:3000/tests/test_clean.html")
+    print("  - Medium Case: http://localhost:3000/tests/test_medium.html")
+    print("  - High Case:   http://localhost:3000/tests/test_high.html")
     print("\nPress Ctrl+C to terminate the server.")
     
     httpd = HTTPServer(server_address, SimpleHTTPRequestHandler)
