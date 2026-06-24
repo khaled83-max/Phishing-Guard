@@ -194,24 +194,118 @@ function getThreatReason(record) {
  */
 function injectWarningBanner(record) {
     // Avoid double banners
-    if (document.getElementById('phishing-guard-banner-root')) return;
+    if (document.getElementById('phishing-guard-banner-root')) {
+        console.log("[Phishing Guard] Banner already exists on this page. Skipping injection.");
+        return;
+    }
 
     const rootContainer = document.createElement('div');
     rootContainer.id = 'phishing-guard-banner-root';
-    
+
+    // CRITICAL: `all: initial` resets `display` to `inline` for a div, so position:fixed
+    // inside the shadow root has no block container. We must explicitly set display:block
+    // on the host element in the outer document so it occupies full-width block space.
+    rootContainer.style.cssText = [
+        'all: initial',
+        'display: block',
+        'position: fixed',
+        'top: 0',
+        'left: 0',
+        'width: 100%',
+        'z-index: 2147483647'
+    ].join(' !important; ') + ' !important;';
+    console.log("[Phishing Guard] Shadow DOM host element created and styled.");
+
     // Attach Shadow Root (Isolated CSS namespace)
     const shadowRoot = rootContainer.attachShadow({ mode: 'open' });
 
-    // Link the global content.css file within the shadow tree
-    const stylesheetLink = document.createElement('link');
-    stylesheetLink.rel = 'stylesheet';
-    stylesheetLink.href = ext.runtime.getURL('content.css');
-    shadowRoot.appendChild(stylesheetLink);
+    // CRITICAL: Use an inline <style> tag instead of a <link> element.
+    // <link> inside Shadow DOM loads asynchronously — the banner has zero height
+    // until the stylesheet arrives, making it invisible on fast navigations.
+    // Inlining the CSS ensures the banner is fully styled the instant it's painted.
+    const inlineStyle = document.createElement('style');
+    inlineStyle.textContent = `
+        :host { all: initial; }
+        .pg-banner-wrapper {
+            display: block;
+            width: 100%;
+            background-color: #0c0d12;
+            border-bottom: 3px solid #ff3b30;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            animation: pgSlideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes pgSlideDown {
+            from { transform: translateY(-100%); }
+            to   { transform: translateY(0); }
+        }
+        .pg-banner-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            box-sizing: border-box;
+        }
+        .pg-banner-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            flex-grow: 1;
+        }
+        .pg-banner-icon-container {
+            background-color: rgba(255,59,48,0.15);
+            border: 1px solid rgba(255,59,48,0.3);
+            color: #ff453a;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .pg-banner-icon { width: 24px; height: 24px; }
+        .pg-banner-message { color: #f2f2f7; font-size: 14px; line-height: 1.5; }
+        .pg-banner-title {
+            margin: 0 0 4px 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #ff453a;
+        }
+        .pg-banner-subtitle { margin: 0 0 6px 0; font-size: 14px; color: #d1d1d6; }
+        .pg-banner-subtitle strong { color: #ff453a; font-weight: 700; }
+        .pg-banner-description { margin: 0; font-size: 13px; color: #a2a2a6; font-style: italic; }
+        .pg-banner-actions { display: flex; gap: 12px; flex-shrink: 0; }
+        .pg-btn {
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pg-btn-danger { background: #ff3b30; color: #fff; }
+        .pg-btn-danger:hover { background: #ff453a; box-shadow: 0 0 14px rgba(255,59,48,0.4); }
+        .pg-btn-outline { background: transparent; color: #d1d1d6; border-color: rgba(255,255,255,0.15); }
+        .pg-btn-outline:hover { background: rgba(255,255,255,0.05); color: #fff; }
+        @media (max-width: 900px) {
+            .pg-banner-content { flex-direction: column; padding: 16px; gap: 16px; }
+            .pg-banner-actions { justify-content: flex-end; }
+        }
+    `;
+    shadowRoot.appendChild(inlineStyle);
 
     // Create wrapper node
     const bannerWrapper = document.createElement('div');
     bannerWrapper.className = 'pg-banner-wrapper';
-    
+
     bannerWrapper.innerHTML = `
         <div class="pg-banner-content">
             <div class="pg-banner-header">
@@ -232,20 +326,22 @@ function injectWarningBanner(record) {
                 </div>
             </div>
             <div class="pg-banner-actions">
-                <button id="pg-btn-ignore" class="pg-btn pg-btn-outline">Ignore & Proceed</button>
+                <button id="pg-btn-ignore" class="pg-btn pg-btn-outline">Ignore &amp; Proceed</button>
                 <button id="pg-btn-back" class="pg-btn pg-btn-danger">Get Me Out of Here</button>
             </div>
         </div>
     `;
 
     shadowRoot.appendChild(bannerWrapper);
-    
+    console.log("[Phishing Guard] Banner elements appended to Shadow DOM.");
+
     // Insert banner as the absolute first child of the body element
     if (document.body) {
         document.body.insertBefore(rootContainer, document.body.firstChild);
-        
-        // Add scroll spacer padding to top of body so the fixed banner doesn't cover top site content
-        document.body.style.paddingTop = '100px';
+        document.body.style.paddingTop = '120px';
+        console.log("[Phishing Guard] Shadow DOM host appended to document.body.");
+    } else {
+        console.warn("[Phishing Guard] document.body not found; failed to append host to viewport.");
     }
 
     // Interactive Button Handlers
@@ -282,6 +378,7 @@ function injectWarningBanner(record) {
  * Initiates the DOM scanner analysis script.
  */
 function runDOMScan() {
+    console.log("[Phishing Guard] runDOMScan() started on:", window.location.href);
     const formResults = analyzeForms();
     const textResults = analyzeUrgencyPhrasing();
     const brandResults = analyzeBrandImpersonation();
@@ -295,22 +392,31 @@ function runDOMScan() {
         hasBrandImpersonation: brandResults
     };
 
+    console.log("[Phishing Guard] DOM scan data compiled:", scanData);
+
     // Send the compiled DOM insights back to background.js
     ext.runtime.sendMessage({
         action: "analyze_content",
         url: window.location.href,
         contentChecks: scanData
     }, (response) => {
-        // If background indicates high threat risk, inject banner
+        if (ext.runtime.lastError) {
+            console.warn("[Phishing Guard] sendMessage error:", ext.runtime.lastError.message);
+            return;
+        }
+        console.log("[Phishing Guard] Response from background.js:", response);
+        // If background indicates high threat risk, inject banner immediately from DOM scan response
         if (response && response.record && response.record.riskLevel === 'HIGH') {
+            console.log("[Phishing Guard] HIGH risk confirmed from DOM scan response. Injecting banner.");
             injectWarningBanner(response.record);
         }
     });
 }
 
-// Listen for direct threat updates from background worker (e.g. Safe Browsing callback finished later)
+// Listen for direct threat updates pushed from background worker (e.g. Safe Browsing async callback)
 ext.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.action === "show_warning_banner" && message.record) {
+        console.log("[Phishing Guard] Received show_warning_banner message. Score:", message.record.riskScore);
         injectWarningBanner(message.record);
         sendResponse({ success: true });
     }

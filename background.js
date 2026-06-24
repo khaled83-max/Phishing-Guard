@@ -393,16 +393,36 @@ function notifyTabIfHighRisk(tabId) {
                 return;
             }
 
-            // Domain is dangerous and not whitelisted. Instruct content script to show the banner.
-            ext.tabs.sendMessage(tabId, {
-                action: "show_warning_banner",
-                record: record
-            }, () => {
-                // Ignore runtime errors if content script isn't fully initialized yet
-                if (ext.runtime.lastError) {
-                    console.log("Tab banner injection queued (content script not ready).");
-                }
-            });
+            /**
+             * Attempt to send show_warning_banner message to the content script.
+             * In MV3, there is a race condition where the service worker (background)
+             * may compute the risk score before the content script has finished
+             * registering its runtime.onMessage listener. We retry once after 500ms
+             * to cover that window. The content script guards against double banners.
+             */
+            function attemptSend() {
+                ext.tabs.sendMessage(tabId, {
+                    action: "show_warning_banner",
+                    record: record
+                }, () => {
+                    if (ext.runtime.lastError) {
+                        console.log("Tab banner injection: content script not ready, will retry in 500ms.");
+                        // Single retry after 500ms delay
+                        setTimeout(() => {
+                            ext.tabs.sendMessage(tabId, {
+                                action: "show_warning_banner",
+                                record: record
+                            }, () => {
+                                if (ext.runtime.lastError) {
+                                    console.log("Tab banner injection: retry also failed (tab may have navigated away).");
+                                }
+                            });
+                        }, 500);
+                    }
+                });
+            }
+
+            attemptSend();
         });
     } catch (e) {
         console.error("Error preparing tab notification:", e);
