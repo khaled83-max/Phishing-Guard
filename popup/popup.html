@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Phishing Guard Dashboard</title>
+  <!-- Import Outfit and Inter fonts from Google Fonts for a premium visual identity -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="card-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <svg class="shield-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M12 8v4M12 16h.01"/>
+        </svg>
+        <h1 class="brand-title">Phishing Guard</h1>
+      </div>
+      <button id="btn-settings" class="icon-button" title="Configure Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Main Threat Score Section -->
+    <main class="main-dashboard" id="view-dashboard">
+      <div class="domain-badge">
+        <span id="txt-hostname" class="hostname-text">Loading site...</span>
+      </div>
+
+      <!-- Threat Meter Circle -->
+      <div class="meter-wrapper">
+        <svg class="progress-ring" width="140" height="140">
+          <circle class="ring-bg" stroke="rgba(255, 255, 255, 0.05)" stroke-width="12" fill="transparent" r="58" cx="70" cy="70"/>
+          <circle class="ring-value" id="meter-fill" stroke="#34c759" stroke-width="12" stroke-dasharray="364.4" stroke-dashoffset="364.4" stroke-linecap="round" fill="transparent" r="58" cx="70" cy="70"/>
+        </svg>
+        <div class="meter-labels">
+          <span class="meter-percent" id="txt-score">0%</span>
+          <span class="meter-threat-level" id="txt-threat-badge">LOW RISK</span>
+        </div>
+      </div>
+
+      <!-- Security Checklist Card -->
+      <div class="card details-card">
+        <h3 class="card-title">Security Checklist</h3>
+        <ul class="checklist">
+          <!-- Item 1: URL Heuristics -->
+          <li class="checklist-item" id="chk-heuristics">
+            <span class="status-indicator icon-check"></span>
+            <div class="checklist-text">
+              <span class="item-title">URL Analysis</span>
+              <span class="item-desc" id="desc-heuristics">Scanning url patterns...</span>
+            </div>
+          </li>
+          
+          <!-- Item 2: Safe Browsing -->
+          <li class="checklist-item" id="chk-safebrowsing">
+            <span class="status-indicator icon-check"></span>
+            <div class="checklist-text">
+              <span class="item-title">Safe Browsing Lookup</span>
+              <span class="item-desc" id="desc-safebrowsing">Checking domain reputation...</span>
+            </div>
+          </li>
+
+          <!-- Item 3: SSL/HTTPS -->
+          <li class="checklist-item" id="chk-ssl">
+            <span class="status-indicator icon-check"></span>
+            <div class="checklist-text">
+              <span class="item-title">SSL Certificate</span>
+              <span class="item-desc" id="desc-ssl">Verifying connection encryption...</span>
+            </div>
+          </li>
+
+          <!-- Item 4: DOM Content Script parsing -->
+          <li class="checklist-item" id="chk-dom">
+            <span class="status-indicator icon-check"></span>
+            <div class="checklist-text">
+              <span class="item-title">Page Content Scan</span>
+              <span class="item-desc" id="desc-dom">Checking for fake logins / urgency...</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </main>
+
+    <!-- Settings Overlay Panel -->
+    <section class="settings-panel hidden" id="view-settings">
+      <div class="settings-header">
+        <button id="btn-settings-back" class="text-button">
+          <svg class="back-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+          </svg>
+          Back
+        </button>
+        <h2 class="panel-title">Settings</h2>
+      </div>
+
+      <div class="card settings-card">
+        <h3 class="card-title">Safe Browsing Configuration</h3>
+        <p class="settings-note">
+          By default, Google Safe Browsing is configured via the root <code>.env</code> file at build time. 
+          You can override this key below for custom domain scanning.
+        </p>
+        
+        <div class="input-group">
+          <label for="input-api-key" class="input-label">Custom API Key (v4)</label>
+          <input type="password" id="input-api-key" class="text-input" placeholder="AIzaSy...">
+        </div>
+
+        <button id="btn-save-key" class="btn btn-primary">Save Configuration</button>
+        <div id="save-status" class="save-status-text hidden">Settings saved successfully!</div>
+      </div>
+      
+      <div class="card whitelist-card">
+        <h3 class="card-title">Whitelisted Domains</h3>
+        <p class="settings-note">Domains you marked safe will bypass warning blocks.</p>
+        <ul id="whitelist-list" class="whitelist-list">
+          <li class="whitelist-empty">No whitelisted domains found.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <span>Phishing Guard v1.0.0</span>
+      <span class="privacy-pill">Local Heuristics Engine</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

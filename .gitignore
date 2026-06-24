@@ -1,0 +1,17 @@
+# Local Environment Variables and Generated Build Files
+.env
+config.js
+
+# Python Cache and Virtual Environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env/
+venv/
+ENV/
+env/
+
+# OS metadata
+.DS_Store
+Thumbs.db
