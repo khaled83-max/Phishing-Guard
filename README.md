@@ -23,6 +23,10 @@ Zero data collection — all analysis runs locally in the browser. No telemetry.
 |---|---|
 | ![HIGH RISK Banner](docs/screenshots/screenshot_high.png) | ![Extension Popup - HIGH RISK](docs/screenshots/screenshot_popup.png) |
 
+| Real Website — GREEN Badge (github.com) |
+|---|
+| ![Extension on a real website showing LOW RISK green status on github.com](docs/screenshots/Real-website.png) |
+
 > **Note:** Replace placeholder paths with actual screenshots taken during testing. Screenshots should be captured from the three test pages provided in `/tests/`.
 
 ---
