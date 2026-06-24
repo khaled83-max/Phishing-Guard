@@ -430,6 +430,28 @@ function notifyTabIfHighRisk(tabId) {
 }
 
 /**
+ * Updates the extension icon badge to reflect the current risk level.
+ * Uses chrome.action (MV3) with a fallback to chrome.browserAction (MV2/Firefox).
+ */
+function updateTabBadge(tabId, riskLevel) {
+    // Resolve the correct API surface across Chrome MV3 and Firefox MV2
+    const actionApi = (ext.action) ? ext.action : ext.browserAction;
+    if (!actionApi) return;
+
+    if (riskLevel === 'HIGH') {
+        actionApi.setBadgeText({ tabId: tabId, text: '!' });
+        actionApi.setBadgeBackgroundColor({ tabId: tabId, color: '#FF0000' });
+    } else if (riskLevel === 'MEDIUM') {
+        actionApi.setBadgeText({ tabId: tabId, text: '!' });
+        actionApi.setBadgeBackgroundColor({ tabId: tabId, color: '#FFA500' });
+    } else {
+        // LOW / clean — green checkmark for positive confirmation
+        actionApi.setBadgeText({ tabId: tabId, text: '✓' });
+        actionApi.setBadgeBackgroundColor({ tabId: tabId, color: '#34C759' });
+    }
+}
+
+/**
  * Listeners for Redirect Chain Tracking using the webNavigation API.
  */
 ext.webNavigation.onBeforeNavigate.addListener((details) => {
@@ -465,6 +487,8 @@ ext.webNavigation.onCommitted.addListener((details) => {
         } else {
             // Standard user-initiated navigation. Initialize a clean slate tracker.
             tabRiskData[tabId] = createDefaultRiskRecord(currentUrl);
+            // Clear any stale badge from the previous page immediately
+            updateTabBadge(tabId, 'LOW');
         }
 
         const record = tabRiskData[tabId];
@@ -482,6 +506,7 @@ ext.webNavigation.onCommitted.addListener((details) => {
         checkSafeBrowsing(currentUrl).then((apiResult) => {
             record.safeBrowsing = apiResult;
             evaluateRiskScore(record);
+            updateTabBadge(tabId, record.riskLevel);
             notifyTabIfHighRisk(tabId);
         });
     }
@@ -504,7 +529,10 @@ ext.runtime.onMessage.addListener((request, sender, sendResponse) => {
         
         // Re-evaluate risk profile
         evaluateRiskScore(tabRiskData[tabId]);
-        
+
+        // Update icon badge to reflect the final score including DOM content results
+        updateTabBadge(tabId, tabRiskData[tabId].riskLevel);
+
         // Trigger banner display immediately if threat levels are high
         notifyTabIfHighRisk(tabId);
 
