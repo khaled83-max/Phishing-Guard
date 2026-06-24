@@ -2,15 +2,13 @@
 .env
 config.js
 
-# Python Cache and Virtual Environments
+# Python Cache
 __pycache__/
 *.pyc
 *.pyo
-*.pyd
-.env/
-venv/
-ENV/
-env/
+
+# Node (if any tooling is added later)
+node_modules/
 
 # OS metadata
 .DS_Store
